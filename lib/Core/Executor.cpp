@@ -90,6 +90,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iosfwd>
+#include <iostream>
 #include <limits>
 #include <sstream>
 #include <string>
@@ -1461,8 +1462,10 @@ void Executor::stepInstruction(ExecutionState &state) {
   state.prevPC = state.pc;
   ++state.pc;
 
-  if (stats::instructions == MaxInstructions)
+  if (stats::instructions == MaxInstructions) {
+    std::cout << "[DEBUG][halt_execution] reach max instructions"<< std::endl;
     haltExecution = true;
+  }
 }
 
 static inline const llvm::fltSemantics *fpWidthToSemantics(unsigned width) {
@@ -3622,6 +3625,7 @@ void Executor::run(ExecutionState &initialState) {
     ExecutionState *lastState = 0;
     while (!seedMap.empty()) {
       if (haltExecution) {
+        std::cout << "[DEBUG][halt_execution] end abnormally" << std::endl;
         doDumpStates();
         return;
       }
@@ -3701,7 +3705,8 @@ void Executor::run(ExecutionState &initialState) {
 
   delete searcher;
   searcher = nullptr;
-
+  std::cout << "[DEBUG][halt_execution] end normally, states_count : " << states.empty() << std::endl;
+  std::cout << "[DEBUG][halt_execution] end normally, halt execution : " << haltExecution << std::endl;
   doDumpStates();
 }
 
@@ -3804,6 +3809,7 @@ static std::string terminationTypeFileExtension(StateTerminationType type) {
 void Executor::terminateStateOnExit(ExecutionState &state) {
   ++stats::terminationExit;
   if (shouldWriteTest(state) || (AlwaysOutputSeeds && seedMap.count(&state)))
+    std::cout << "[DEBUG] reach end instruction : " << std::endl;
     interpreterHandler->processTestCase(
         state, nullptr,
         terminationTypeFileExtension(StateTerminationType::Exit).c_str());
@@ -3922,6 +3928,7 @@ void Executor::terminateStateOnError(ExecutionState &state,
           << "State: " << state.getID() << '\n';
     }
     msg << "Stack: \n";
+    std::cout << "[DEBUG][state_dumps] : dumps by error " << message.c_str() << std::endl;
     state.dumpStack(msg);
 
     std::string info_str = info.str();
@@ -3936,8 +3943,10 @@ void Executor::terminateStateOnError(ExecutionState &state,
 
   terminateState(state, terminationType);
 
-  if (shouldExitOn(terminationType))
+  if (shouldExitOn(terminationType)) {
+    std::cout << "[DEBUG][halt_execution] terminateOnError : " << message.c_str() << std::endl;
     haltExecution = true;
+  }
 }
 
 void Executor::terminateStateOnExecError(ExecutionState &state,

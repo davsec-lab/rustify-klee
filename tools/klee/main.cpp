@@ -58,6 +58,7 @@ DISABLE_WARNING_POP
 #include <ctime>
 #include <fstream>
 #include <iomanip>
+#include <iostream>
 #include <iterator>
 #include <sstream>
 
@@ -591,8 +592,10 @@ void KleeHandler::processTestCase(const ExecutionState &state,
       }
     }
 
-    if (m_numGeneratedTests == MaxTests)
+    if (m_numGeneratedTests == MaxTests) {
+      std::cout << "[DEBUG][halt_execution] reach max test cases : "<< std::endl;
       m_interpreter->setHaltExecution(true);
+    }
 
     if (WriteTestInfo) {
       time::Span elapsed_time(time::getWallTime() - start_time);
