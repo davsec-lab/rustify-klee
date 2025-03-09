@@ -3625,7 +3625,6 @@ void Executor::run(ExecutionState &initialState) {
     ExecutionState *lastState = 0;
     while (!seedMap.empty()) {
       if (haltExecution) {
-        std::cout << "[DEBUG][halt_execution] end abnormally" << std::endl;
         doDumpStates();
         return;
       }
@@ -3684,7 +3683,9 @@ void Executor::run(ExecutionState &initialState) {
   searcher->update(0, newStates, std::vector<ExecutionState *>());
 
   // main interpreter loop
+    std::cout << "[DEBUG][before_execution] states count:" << states.size() << std::endl;
   while (!states.empty() && !haltExecution) {
+    std::cout << "[DEBUG][executing] states count:" << states.size() << std::endl;
     ExecutionState &state = searcher->selectState();
     KInstruction *ki = state.pc;
     stepInstruction(state);
@@ -3705,8 +3706,8 @@ void Executor::run(ExecutionState &initialState) {
 
   delete searcher;
   searcher = nullptr;
-  std::cout << "[DEBUG][halt_execution] end normally, states_count : " << states.empty() << std::endl;
-  std::cout << "[DEBUG][halt_execution] end normally, halt execution : " << haltExecution << std::endl;
+  std::cout << "[DEBUG][halt_execution] end, states_count : " << states.size() << std::endl;
+  std::cout << "[DEBUG][halt_execution] end, halt execution : " << haltExecution << std::endl;
   doDumpStates();
 }
 
