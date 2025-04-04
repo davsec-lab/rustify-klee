@@ -3685,7 +3685,12 @@ void Executor::run(ExecutionState &initialState) {
   // main interpreter loop
     std::cout << "[DEBUG][before_execution] states count:" << states.size() << std::endl;
   while (!states.empty() && !haltExecution) {
-    std::cout << "[DEBUG][executing] states count:" << states.size() << std::endl;
+    auto now = std::chrono::system_clock::now();
+    std::time_t t = std::chrono::system_clock::to_time_t(now);
+
+    std::cout << "[DEBUG][executing]["
+              << std::put_time(std::localtime(&t), "%F %T")
+              << "] states count: " << states.size() << std::endl;
     ExecutionState &state = searcher->selectState();
     KInstruction *ki = state.pc;
     stepInstruction(state);
