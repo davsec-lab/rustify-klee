@@ -29,6 +29,8 @@
 #include <vector>
 
 namespace klee {
+
+extern llvm::cl::opt<std::string> TargetFunctionName;
 class Array;
 class CallPathNode;
 struct Cell;

@@ -212,8 +212,17 @@ StatsTracker::StatsTracker(Executor &_executor, std::string _objectFilename,
       if (OutputIStats) {
         unsigned id = ki->info->id;
         theStatisticManager->setIndex(id);
-        if (kf->trackCoverage && instructionIsCoverable(ki->inst))
-          ++stats::uncoveredInstructions;
+        if (kf->trackCoverage && instructionIsCoverable(ki->inst)) {
+          if (TargetFunctionName != "none") {
+            if (kf->getName() == TargetFunctionName) {
+              // llvm::errs() << "kf function name is " << kf->getName() << "\n";
+              // llvm::errs() << "kf target function name is " << TargetFunctionName << "\n";
+              ++stats::uncoveredInstructions;
+            }
+          } else {
+            ++stats::uncoveredInstructions;
+          }
+        }
       }
       
       if (kf->trackCoverage) {
@@ -359,10 +368,17 @@ void StatsTracker::stepInstruction(ExecutionState &es) {
         // FIXME: This trick no longer works, we should fix this in the line
         // number propogation.
           es.coveredLines[&ii.file].insert(ii.line);
-	es.coveredNew = true;
-        es.instsSinceCovNew = 1;
-	++stats::coveredInstructions;
-	stats::uncoveredInstructions += (uint64_t)-1;
+	      es.coveredNew = true;
+          es.instsSinceCovNew = 1;
+          if (TargetFunctionName != "none") {
+            if (inst->getFunction()->getName() == TargetFunctionName) {
+              ++stats::coveredInstructions;
+              stats::uncoveredInstructions += (uint64_t)-1;
+            }
+          } else {
+            ++stats::coveredInstructions;
+            stats::uncoveredInstructions += (uint64_t)-1;
+          }
       }
     }
   }

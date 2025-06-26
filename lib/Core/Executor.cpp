@@ -96,6 +96,7 @@
 #include <string>
 #include <sys/mman.h>
 #include <sys/resource.h>
+#include <sys/stat.h>
 #include <vector>
 
 using namespace llvm;
@@ -3683,14 +3684,14 @@ void Executor::run(ExecutionState &initialState) {
   searcher->update(0, newStates, std::vector<ExecutionState *>());
 
   // main interpreter loop
-    std::cout << "[DEBUG][before_execution] states count:" << states.size() << std::endl;
+  std::cout << "[DEBUG][before_execution] states count:" << states.size() << std::endl;
   while (!states.empty() && !haltExecution) {
     auto now = std::chrono::system_clock::now();
     std::time_t t = std::chrono::system_clock::to_time_t(now);
 
-    std::cout << "[DEBUG][executing]["
-              << std::put_time(std::localtime(&t), "%F %T")
-              << "] states count: " << states.size() << std::endl;
+    // std::cout << "[DEBUG][executing]["
+    //           << std::put_time(std::localtime(&t), "%F %T")
+    //           << "] states count: " << states.size() << std::endl;
     ExecutionState &state = searcher->selectState();
     KInstruction *ki = state.pc;
     stepInstruction(state);
@@ -3713,6 +3714,9 @@ void Executor::run(ExecutionState &initialState) {
   searcher = nullptr;
   std::cout << "[DEBUG][halt_execution] end, states_count : " << states.size() << std::endl;
   std::cout << "[DEBUG][halt_execution] end, halt execution : " << haltExecution << std::endl;
+    std::cout << "[DEBUG][uncoverd_instructions] :" << stats::uncoveredInstructions.getValue() << std::endl;
+    std::cout << "[DEBUG][coverd_instructions] :" << stats::coveredInstructions.getValue() << std::endl;
+
   doDumpStates();
 }
 

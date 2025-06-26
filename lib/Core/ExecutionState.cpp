@@ -38,9 +38,13 @@ cl::opt<bool> DebugLogStateMerge(
     "debug-log-state-merge", cl::init(false),
     cl::desc("Debug information for underlying state merging (default=false)"),
     cl::cat(MergeCat));
-  
 }
 namespace klee {
+  cl::opt<std::string> TargetFunctionName(
+      "target-function-name",
+      cl::desc("Target function name"),
+      cl::init("none"),
+      cl::cat(StatsCat));
   extern cl::opt<bool> SingleObjectResolution; 
 }
 
